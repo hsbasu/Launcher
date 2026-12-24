@@ -80,6 +80,7 @@ import org.fossify.home.extensions.launchersDB
 import org.fossify.home.extensions.roleManager
 import org.fossify.home.extensions.supportsDarkText
 import org.fossify.home.extensions.uninstallApp
+import org.fossify.home.extensions.visibleLauncherActivities
 import org.fossify.home.fragments.MyFragment
 import org.fossify.home.helpers.ITEM_TYPE_FOLDER
 import org.fossify.home.helpers.ITEM_TYPE_ICON
@@ -93,6 +94,7 @@ import org.fossify.home.helpers.REQUEST_SET_DEFAULT
 import org.fossify.home.helpers.UNINSTALL_APP_REQUEST_CODE
 import org.fossify.home.interfaces.FlingListener
 import org.fossify.home.interfaces.ItemMenuListener
+import org.fossify.home.models.AppCategory
 import org.fossify.home.models.AppLauncher
 import org.fossify.home.models.HiddenIcon
 import org.fossify.home.models.HomeScreenGridItem
@@ -143,6 +145,7 @@ class MainActivity : SimpleActivity(), FlingListener {
         setupEdgeToEdge(
             padTopSystem = listOf(binding.allAppsFragment.root, binding.widgetsFragment.root),
             padBottomImeAndSystem = listOf(
+                binding.allAppsFragment.libraryCards, binding.allAppsFragment.alphabetIndex,
                 binding.allAppsFragment.allAppsGrid, binding.widgetsFragment.widgetsList
             ),
             padBottomSystem = listOf(binding.homeScreenGrid.root)
@@ -1078,31 +1081,12 @@ class MainActivity : SimpleActivity(), FlingListener {
         binding.homeScreenGrid.root.nextPage(redraw = true)
     }
 
-    @SuppressLint("WrongConstant")
-    fun getAllAppLaunchers(): ArrayList<AppLauncher> {
-        val hiddenIcons = hiddenIconsDB.getHiddenIcons().map {
-            it.getIconIdentifier()
-        }
-
+    private fun getAllAppLaunchers(): ArrayList<AppLauncher> {
         val allApps = ArrayList<AppLauncher>()
-        val intent = Intent(Intent.ACTION_MAIN, null)
-        intent.addCategory(Intent.CATEGORY_LAUNCHER)
-
-        val simpleLauncher = applicationContext.packageName
-        val microG = "com.google.android.gms"
-        val list = packageManager.queryIntentActivities(intent, PackageManager.PERMISSION_GRANTED)
-        for (info in list) {
+        for (info in visibleLauncherActivities()) {
             val componentInfo = info.activityInfo.applicationInfo
             val packageName = componentInfo.packageName
-            if (packageName == simpleLauncher || packageName == microG) {
-                continue
-            }
-
             val activityName = info.activityInfo.name
-            if (hiddenIcons.contains("$packageName/$activityName")) {
-                continue
-            }
-
             val label = info.loadLabel(packageManager).toString()
             val drawable = info.loadIcon(packageManager)
                 ?: getDrawableForPackageName(packageName)
@@ -1123,7 +1107,9 @@ class MainActivity : SimpleActivity(), FlingListener {
                     order = 0,
                     thumbnailColor = placeholderColor,
                     drawable = bitmap.toDrawable(resources)
-                )
+                ).apply {
+                    category = AppCategory.classify(componentInfo.category, packageName, label)
+                }
             )
         }
 

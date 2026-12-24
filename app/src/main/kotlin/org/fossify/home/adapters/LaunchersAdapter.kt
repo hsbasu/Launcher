@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -20,7 +22,6 @@ import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.realScreenSize
 import org.fossify.home.R
 import org.fossify.home.activities.SimpleActivity
-import org.fossify.home.databinding.ItemLauncherLabelBinding
 import org.fossify.home.extensions.animateScale
 import org.fossify.home.extensions.config
 import org.fossify.home.interfaces.AllAppsListener
@@ -51,11 +52,20 @@ class LaunchersAdapter(
         return true
     }
 
+    var listMode = false
+        @SuppressLint("NotifyDataSetChanged")
+        set(value) {
+            if (field != value) {
+                field = value
+                notifyDataSetChanged()
+            }
+        }
+
+    override fun getItemViewType(position: Int) =
+        if (listMode) R.layout.item_launcher_row else R.layout.item_launcher_label
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = ItemLauncherLabelBinding.inflate(
-            LayoutInflater.from(parent.context), parent, false
-        )
-        return ViewHolder(binding.root)
+        return ViewHolder(LayoutInflater.from(parent.context).inflate(viewType, parent, false))
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -82,17 +92,20 @@ class LaunchersAdapter(
     }
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        private val launcherIcon = requireNotNull(view.findViewById<ImageView>(R.id.launcher_icon))
+        private val launcherLabel = requireNotNull(view.findViewById<TextView>(R.id.launcher_label))
+
         @SuppressLint("ClickableViewAccessibility")
         fun bindView(launcher: AppLauncher): View {
-            val binding = ItemLauncherLabelBinding.bind(itemView)
             itemView.apply {
-                binding.launcherLabel.text = launcher.title
-                binding.launcherLabel.setTextColor(textColor)
-                binding.launcherLabel.beVisibleIf(activity.config.showDrawerAppLabels)
-                binding.launcherIcon.setPadding(iconPadding, iconPadding, iconPadding, 0)
+                launcherLabel.text = launcher.title
+                launcherLabel.setTextColor(textColor)
+                launcherLabel.beVisibleIf(listMode || activity.config.showDrawerAppLabels)
+                val inset = if (listMode) 0 else iconPadding
+                launcherIcon.setPadding(inset, inset, inset, 0)
 
-                if (launcher.drawable != null && binding.launcherIcon.tag == true) {
-                    binding.launcherIcon.setImageDrawable(launcher.drawable)
+                if (launcher.drawable != null && launcherIcon.tag == true) {
+                    launcherIcon.setImageDrawable(launcher.drawable)
                 } else {
                     val placeholderDrawable = activity.resources.getColoredDrawableWithColor(
                         drawableId = R.drawable.placeholder_drawable,
@@ -102,7 +115,7 @@ class LaunchersAdapter(
                         .load(launcher.drawable)
                         .placeholder(placeholderDrawable)
                         .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                        .into(object : DrawableImageViewTarget(binding.launcherIcon) {
+                        .into(object : DrawableImageViewTarget(launcherIcon) {
                             override fun onResourceReady(
                                 resource: Drawable,
                                 transition: Transition<in Drawable>?
@@ -128,7 +141,7 @@ class LaunchersAdapter(
                 setOnTouchListener { _, event ->
                     when (event.action) {
                         MotionEvent.ACTION_DOWN -> {
-                            binding.launcherIcon.drawable.alpha = LAUNCHER_ALPHA_PRESSED
+                            launcherIcon.imageAlpha = LAUNCHER_ALPHA_PRESSED
                             animateScale(
                                 from = LAUNCHER_SCALE_NORMAL,
                                 to = LAUNCHER_SCALE_PRESSED,
@@ -138,7 +151,7 @@ class LaunchersAdapter(
 
                         MotionEvent.ACTION_UP,
                         MotionEvent.ACTION_CANCEL -> {
-                            binding.launcherIcon.drawable.alpha = LAUNCHER_ALPHA_NORMAL
+                            launcherIcon.imageAlpha = LAUNCHER_ALPHA_NORMAL
                             animateScale(
                                 from = LAUNCHER_SCALE_PRESSED,
                                 to = LAUNCHER_SCALE_NORMAL,

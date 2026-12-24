@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/all_apps_holder"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="match_parent">
 
     <org.fossify.commons.views.MySearchMenu
         android:id="@+id/search_bar"
@@ -11,11 +11,87 @@
         android:layout_height="wrap_content"
         app:applyWindowInsets="false" />
 
+    <RadioGroup
+        android:id="@+id/drawer_modes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/search_bar"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <RadioButton
+            android:id="@+id/drawer_grid"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/drawer_tab"
+            android:button="@null"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:text="@string/drawer_grid" />
+
+        <RadioButton
+            android:id="@+id/drawer_list"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/drawer_tab"
+            android:button="@null"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:text="@string/drawer_list" />
+
+        <RadioButton
+            android:id="@+id/drawer_library"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/drawer_tab"
+            android:button="@null"
+            android:gravity="center"
+            android:minHeight="48dp"
+            android:text="@string/drawer_library" />
+    </RadioGroup>
+
+    <TextView
+        android:id="@+id/category_back"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/drawer_modes"
+        android:focusable="true"
+        android:gravity="start|bottom"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="@dimen/category_space"
+        android:paddingBottom="12dp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <org.fossify.home.views.AlphabetIndex
+        android:id="@+id/alphabet_index"
+        android:layout_width="36dp"
+        android:layout_height="match_parent"
+        android:layout_alignParentRight="true"
+        android:layout_below="@id/drawer_modes"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/library_cards"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/drawer_modes"
+        android:clipToPadding="false"
+        android:padding="6dp"
+        android:visibility="gone" />
+
     <com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
         android:id="@+id/all_apps_fastscroller"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/search_bar"
+        android:layout_below="@id/category_back"
+        android:layout_toLeftOf="@id/alphabet_index"
         app:fastScrollEnabled="true">
 
         <org.fossify.commons.views.MyRecyclerView
@@ -34,7 +110,7 @@
         android:id="@+id/no_results_placeholder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/search_bar"
+        android:layout_below="@id/category_back"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="@dimen/bigger_margin"
         android:alpha="0.8"

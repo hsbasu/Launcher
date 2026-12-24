@@ -18,6 +18,9 @@ data class AppLauncher(
     @Ignore var drawable: Drawable?
 ) : Comparable<AppLauncher> {
 
+    @Ignore
+    var category = AppCategory.OTHER
+
     constructor() : this(null, "", "", "", 0, 0, null)
 
     companion object {

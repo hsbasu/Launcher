@@ -18,6 +18,7 @@ import org.fossify.commons.models.RadioItem
 import org.fossify.home.BuildConfig
 import org.fossify.home.R
 import org.fossify.home.databinding.ActivitySettingsBinding
+import org.fossify.home.dialogs.CategoryManager
 import org.fossify.home.extensions.config
 import org.fossify.home.helpers.MAX_COLUMN_COUNT
 import org.fossify.home.helpers.MAX_ROW_COUNT
@@ -57,6 +58,9 @@ class SettingsActivity : SimpleActivity() {
         setupShowHomeAppLabels()
         setupLanguage()
         setupManageHiddenIcons()
+        binding.settingsManageCategoriesHolder.setOnClickListener {
+            CategoryManager(this).show()
+        }
         updateTextColors(binding.settingsHolder)
 
         arrayOf(

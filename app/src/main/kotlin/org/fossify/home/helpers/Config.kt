@@ -3,6 +3,8 @@ package org.fossify.home.helpers
 import android.content.Context
 import org.fossify.commons.helpers.BaseConfig
 import org.fossify.home.R
+import org.fossify.home.models.DrawerMode
+import org.fossify.home.models.LibrarySettings
 
 class Config(context: Context) : BaseConfig(context) {
     companion object {
@@ -20,6 +22,32 @@ class Config(context: Context) : BaseConfig(context) {
     var homeRowCount: Int
         get() = prefs.getInt(HOME_ROW_COUNT, ROW_COUNT)
         set(homeRowCount) = prefs.edit().putInt(HOME_ROW_COUNT, homeRowCount).apply()
+
+    // Only stable category IDs precede the separator. Names may contain any punctuation.
+    private fun readCategoryMap(key: String) = prefs.getStringSet(key, emptySet()).orEmpty()
+        .associate { it.substringAfter(':') to it.substringBefore(':') }
+
+    var librarySettings: LibrarySettings
+        get() = LibrarySettings(
+            customNames = prefs.getStringSet("category_names", emptySet()).orEmpty()
+                .associate { it.substringBefore(':') to it.substringAfter(':') },
+            order = prefs.getString("category_order", null)?.split(',').orEmpty(),
+            assignments = readCategoryMap("category_assignments")
+        )
+        set(value) {
+            prefs.edit()
+                .putStringSet("category_names", value.customNames.map { (id, name) -> "$id:$name" }.toSet())
+                .putString("category_order", value.order.joinToString(","))
+                .putStringSet("category_assignments", value.assignments.map { (app, id) -> "$id:$app" }.toSet())
+                .apply()
+        }
+
+    var drawerMode: DrawerMode
+        get() {
+            val saved = prefs.getString(DRAWER_MODE, null)
+            return DrawerMode.entries.firstOrNull { it.name == saved } ?: DrawerMode.GRID
+        }
+        set(value) = prefs.edit().putString(DRAWER_MODE, value.name).apply()
 
     var drawerColumnCount: Int
         get() = prefs.getInt(DRAWER_COLUMN_COUNT, context.resources.getInteger(R.integer.portrait_column_count))

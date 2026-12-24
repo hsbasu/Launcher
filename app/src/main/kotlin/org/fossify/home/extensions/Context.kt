@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.LauncherApps
+import android.content.pm.ResolveInfo
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
@@ -95,5 +96,15 @@ fun Context.isDefaultLauncher(): Boolean {
                     filters[i].hasAction(Intent.ACTION_MAIN) &&
                     filters[i].hasCategory(Intent.CATEGORY_HOME)
         }
+    }
+}
+
+fun Context.visibleLauncherActivities(): List<ResolveInfo> {
+    val hidden = hiddenIconsDB.getHiddenIcons().mapTo(hashSetOf()) { it.getIconIdentifier() }
+    val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    return packageManager.queryIntentActivities(intent, 0).filter { info ->
+        val activity = info.activityInfo
+        activity.packageName != packageName && activity.packageName != "com.google.android.gms" &&
+            "${activity.packageName}/${activity.name}" !in hidden
     }
 }

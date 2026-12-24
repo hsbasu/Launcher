@@ -1,4 +1,5 @@
 <resources>
+    <dimen name="category_space">96dp</dimen>
     <dimen name="launcher_icon_size">55dp</dimen>
     <dimen name="icon_long_press_anchor_offset_y">150dp</dimen>
     <dimen name="long_press_anchor_button_offset_y">50dp</dimen>
