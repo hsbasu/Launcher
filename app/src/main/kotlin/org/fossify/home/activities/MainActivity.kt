@@ -19,7 +19,6 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Handler
@@ -42,7 +41,6 @@ import androidx.core.view.GestureDetectorCompat
 import androidx.core.view.isVisible
 import androidx.core.view.iterator
 import androidx.viewbinding.ViewBinding
-import kotlinx.collections.immutable.toImmutableList
 import org.fossify.commons.extensions.appLaunched
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.getContrastColor
@@ -81,6 +79,7 @@ import org.fossify.home.extensions.roleManager
 import org.fossify.home.extensions.supportsDarkText
 import org.fossify.home.extensions.uninstallApp
 import org.fossify.home.fragments.MyFragment
+import org.fossify.home.helpers.ITEM_TYPE_DRAWER
 import org.fossify.home.helpers.ITEM_TYPE_FOLDER
 import org.fossify.home.helpers.ITEM_TYPE_ICON
 import org.fossify.home.helpers.ITEM_TYPE_SHORTCUT
@@ -91,6 +90,7 @@ import org.fossify.home.helpers.REQUEST_CONFIGURE_WIDGET
 import org.fossify.home.helpers.REQUEST_CREATE_SHORTCUT
 import org.fossify.home.helpers.REQUEST_SET_DEFAULT
 import org.fossify.home.helpers.UNINSTALL_APP_REQUEST_CODE
+import org.fossify.home.helpers.findFreeHomeCell
 import org.fossify.home.interfaces.FlingListener
 import org.fossify.home.interfaces.ItemMenuListener
 import org.fossify.home.models.AppLauncher
@@ -517,13 +517,15 @@ class MainActivity : SimpleActivity(), FlingListener {
                     shortcutInfo,
                     resources.displayMetrics.densityDpi
                 )
-                val (page, rect) = findFirstEmptyCell()
+                val (page, x, y) = findFreeHomeCell(
+                    homeScreenGridItemsDB.getAllItems(), config.homeColumnCount, config.homeRowCount
+                )
                 val gridItem = HomeScreenGridItem(
                     id = null,
-                    left = rect.left,
-                    top = rect.top,
-                    right = rect.right,
-                    bottom = rect.bottom,
+                    left = x,
+                    top = y,
+                    right = x,
+                    bottom = y,
                     page = page,
                     packageName = shortcutInfo.`package`,
                     activityName = "",
@@ -553,40 +555,6 @@ class MainActivity : SimpleActivity(), FlingListener {
         }
     }
 
-    private fun findFirstEmptyCell(): Pair<Int, Rect> {
-        val gridItems = homeScreenGridItemsDB.getAllItems() as ArrayList<HomeScreenGridItem>
-        val maxPage = gridItems.maxOf { it.page }
-        val occupiedCells = ArrayList<Triple<Int, Int, Int>>()
-        gridItems.toImmutableList().filter { it.parentId == null }.forEach { item ->
-            for (xCell in item.left..item.right) {
-                for (yCell in item.top..item.bottom) {
-                    occupiedCells.add(Triple(item.page, xCell, yCell))
-                }
-            }
-        }
-
-        for (page in 0 until maxPage) {
-            for (checkedYCell in 0 until config.homeColumnCount) {
-                for (checkedXCell in 0 until config.homeRowCount - 1) {
-                    val wantedCell = Triple(page, checkedXCell, checkedYCell)
-                    if (!occupiedCells.contains(wantedCell)) {
-                        return Pair(
-                            first = page,
-                            second = Rect(
-                                wantedCell.second,
-                                wantedCell.third,
-                                wantedCell.second,
-                                wantedCell.third
-                            )
-                        )
-                    }
-                }
-            }
-        }
-
-        return Pair(maxPage + 1, Rect(0, 0, 0, 0))
-    }
-
     // some devices ACTION_MOVE keeps triggering for the whole long press duration, but we are interested in real moves only, when coords change
     private fun hasFingerMoved(event: MotionEvent): Boolean {
         return mTouchDownX != -1 && mTouchDownY != -1 &&
@@ -608,14 +576,16 @@ class MainActivity : SimpleActivity(), FlingListener {
         IconCache.launchers = launchers
 
         if (!config.wasHomeScreenInit) {
-            ensureBackgroundThread {
-                getDefaultAppPackages(launchers)
-                config.wasHomeScreenInit = true
-                binding.homeScreenGrid.root.fetchGridItems()
-            }
-        } else {
-            binding.homeScreenGrid.root.fetchGridItems()
+            getDefaultAppPackages(launchers)
+            config.wasHomeScreenInit = true
         }
+        if (!config.drawerIconInitialized) {
+            homeScreenGridItemsDB.addDrawerIcon(
+                config.homeColumnCount, config.homeRowCount, getString(R.string.app_drawer_settings)
+            )
+            config.drawerIconInitialized = true
+        }
+        binding.homeScreenGrid.root.fetchGridItems()
     }
 
     fun isAllAppsFragmentExpanded() = binding.allAppsFragment.root.y != mScreenHeight.toFloat()
@@ -774,6 +744,7 @@ class MainActivity : SimpleActivity(), FlingListener {
 
     private fun performItemClick(clickedGridItem: HomeScreenGridItem) {
         when (clickedGridItem.type) {
+            ITEM_TYPE_DRAWER -> showFragment(binding.allAppsFragment)
             ITEM_TYPE_ICON -> launchApp(clickedGridItem.packageName, clickedGridItem.activityName)
             ITEM_TYPE_FOLDER -> openFolder(clickedGridItem)
             ITEM_TYPE_SHORTCUT -> {
@@ -793,7 +764,7 @@ class MainActivity : SimpleActivity(), FlingListener {
     }
 
     private fun performItemLongClick(x: Float, clickedGridItem: HomeScreenGridItem) {
-        if (clickedGridItem.type == ITEM_TYPE_ICON || clickedGridItem.type == ITEM_TYPE_SHORTCUT || clickedGridItem.type == ITEM_TYPE_FOLDER) {
+        if (clickedGridItem.type != ITEM_TYPE_WIDGET) {
             binding.mainHolder.performHapticFeedback()
         }
 

@@ -34,6 +34,7 @@ const val ITEM_TYPE_ICON = 0
 const val ITEM_TYPE_WIDGET = 1
 const val ITEM_TYPE_SHORTCUT = 2
 const val ITEM_TYPE_FOLDER = 3
+const val ITEM_TYPE_DRAWER = 4
 
 const val WIDGET_HOST_ID = 12345
 const val MAX_CLICK_DURATION = 150

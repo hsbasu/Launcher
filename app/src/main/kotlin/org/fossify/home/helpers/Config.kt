@@ -9,6 +9,10 @@ class Config(context: Context) : BaseConfig(context) {
         fun newInstance(context: Context) = Config(context)
     }
 
+    var drawerIconInitialized: Boolean
+        get() = prefs.getBoolean("drawer_icon_initialized", false)
+        set(value) = prefs.edit().putBoolean("drawer_icon_initialized", value).apply()
+
     var wasHomeScreenInit: Boolean
         get() = prefs.getBoolean(WAS_HOME_SCREEN_INIT, false)
         set(wasHomeScreenInit) = prefs.edit().putBoolean(WAS_HOME_SCREEN_INIT, wasHomeScreenInit).apply()

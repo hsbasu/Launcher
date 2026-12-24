@@ -1,10 +1,29 @@
 package org.fossify.home.interfaces
 
 import androidx.room.*
+import org.fossify.home.helpers.ITEM_TYPE_DRAWER
+import org.fossify.home.helpers.findFreeHomeCell
 import org.fossify.home.models.HomeScreenGridItem
 
 @Dao
 interface HomeScreenGridItemsDao {
+    @Transaction
+    fun addDrawerIcon(columns: Int, rows: Int, label: String): Boolean {
+        val items = getAllItems()
+        if (items.any { it.type == ITEM_TYPE_DRAWER }) return false
+        val cell = findFreeHomeCell(items, columns, rows)
+        insert(HomeScreenGridItem().apply {
+            type = ITEM_TYPE_DRAWER
+            title = label
+            page = cell.page
+            left = cell.x
+            right = cell.x
+            top = cell.y
+            bottom = cell.y
+        })
+        return true
+    }
+
     @Query("SELECT * FROM home_screen_grid_items")
     fun getAllItems(): List<HomeScreenGridItem>
 

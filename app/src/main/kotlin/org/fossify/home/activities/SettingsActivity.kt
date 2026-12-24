@@ -5,6 +5,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getProperPrimaryColor
@@ -12,6 +13,7 @@ import org.fossify.commons.extensions.launchMoreAppsFromUsIntent
 import org.fossify.commons.extensions.updateTextColors
 import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.NavigationIcon
+import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.RadioItem
@@ -19,6 +21,7 @@ import org.fossify.home.BuildConfig
 import org.fossify.home.R
 import org.fossify.home.databinding.ActivitySettingsBinding
 import org.fossify.home.extensions.config
+import org.fossify.home.extensions.homeScreenGridItemsDB
 import org.fossify.home.helpers.MAX_COLUMN_COUNT
 import org.fossify.home.helpers.MAX_ROW_COUNT
 import org.fossify.home.helpers.MIN_COLUMN_COUNT
@@ -37,6 +40,15 @@ class SettingsActivity : SimpleActivity() {
         setupEdgeToEdge(padBottomSystem = listOf(binding.settingsNestedScrollview))
         setupMaterialScrollListener(binding.settingsNestedScrollview, binding.settingsAppbar)
         setupOptionsMenu()
+        binding.settingsAddDrawerIconHolder.setOnClickListener {
+            ensureBackgroundThread {
+                val added = homeScreenGridItemsDB.addDrawerIcon(
+                    config.homeColumnCount, config.homeRowCount, getString(R.string.app_drawer_settings)
+                )
+                val message = if (added) R.string.drawer_icon_added else R.string.drawer_icon_exists
+                runOnUiThread { Toast.makeText(this, message, Toast.LENGTH_SHORT).show() }
+            }
+        }
     }
 
     override fun onResume() {

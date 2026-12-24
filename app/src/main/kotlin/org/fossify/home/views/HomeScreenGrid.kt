@@ -59,6 +59,7 @@ import org.fossify.home.databinding.HomeScreenGridBinding
 import org.fossify.home.extensions.config
 import org.fossify.home.extensions.getDrawableForPackageName
 import org.fossify.home.extensions.homeScreenGridItemsDB
+import org.fossify.home.helpers.ITEM_TYPE_DRAWER
 import org.fossify.home.helpers.ITEM_TYPE_FOLDER
 import org.fossify.home.helpers.ITEM_TYPE_ICON
 import org.fossify.home.helpers.ITEM_TYPE_SHORTCUT
@@ -238,7 +239,10 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
             val providers = appWidgetManager.installedProviders
             gridItems = context.homeScreenGridItemsDB.getAllItems() as ArrayList<HomeScreenGridItem>
             gridItems.toImmutableList().forEach { item ->
-                if (item.type == ITEM_TYPE_ICON) {
+                if (item.type == ITEM_TYPE_DRAWER) {
+                    item.drawable = context.getDrawable(R.drawable.ic_open_drawer)
+                    item.title = context.getString(R.string.app_drawer_settings)
+                } else if (item.type == ITEM_TYPE_ICON) {
                     item.drawable = context.getDrawableForPackageName(item.packageName)
                 } else if (item.type == ITEM_TYPE_FOLDER) {
                     item.drawable = item.toFolder().generateDrawable()
@@ -462,7 +466,7 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
         pager.itemMovementStopped()
         when (draggedItem!!.type) {
             ITEM_TYPE_FOLDER -> moveItem()
-            ITEM_TYPE_ICON, ITEM_TYPE_SHORTCUT -> addAppIconOrShortcut()
+            ITEM_TYPE_ICON, ITEM_TYPE_SHORTCUT, ITEM_TYPE_DRAWER -> addAppIconOrShortcut()
             ITEM_TYPE_WIDGET -> addWidget()
         }
     }
@@ -1936,7 +1940,7 @@ class HomeScreenGrid(context: Context, attrs: AttributeSet, defStyle: Int) :
         (pager.isItemOnCurrentPage(this) || docked) && parentId == null
 
     private fun HomeScreenGridItem.isSingleCellType() =
-        (type == ITEM_TYPE_ICON || type == ITEM_TYPE_SHORTCUT || type == ITEM_TYPE_FOLDER)
+        (type == ITEM_TYPE_ICON || type == ITEM_TYPE_SHORTCUT || type == ITEM_TYPE_FOLDER || type == ITEM_TYPE_DRAWER)
 
     private fun HomeScreenGridItem.toFolder(animateOpening: Boolean = false) =
         HomeScreenFolder(this, animateOpening)

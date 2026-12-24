@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="add_drawer_icon">Add app drawer icon</string>
+    <string name="drawer_icon_added">App drawer icon added to the home screen</string>
+    <string name="drawer_icon_exists">The app drawer icon is already on the home screen</string>
     <string name="app_launcher_name">Launcher</string>
     <string name="launcher_settings">Launcher Settings</string>
     <string name="app_info">App info</string>
